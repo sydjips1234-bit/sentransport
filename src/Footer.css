@@ -1,0 +1,13 @@
+.footer {
+  background-color: #333333;
+  color: white;
+  text-align: center;
+  padding: 15px 20px;
+  margin-top: auto;
+}
+
+.footer-texte {
+  margin: 0;
+  font-size: 0.9rem;
+  opacity: 0.9;
+}
