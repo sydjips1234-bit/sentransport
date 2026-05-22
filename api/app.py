@@ -34,17 +34,6 @@ def get_ligne(id):
         "erreur": "Ligne introuvable"
     }), 404
 
-# Route pour tous les arrêts sans doublons
-@app.route("/arrets")
-def get_arrets():
-
-    tous_arrets = set()
-
-    for ligne in lignes:
-        for arret in ligne["listeArrets"]:
-            tous_arrets.add(arret)
-
-    return jsonify(list(tous_arrets))
 
 # Route statistiques
 @app.route("/stats")
@@ -80,5 +69,12 @@ def rechercher_lignes():
 
     return jsonify(resultat)
 
+
+with open("arrets.json", "r", encoding="utf-8") as f:
+    arrets = json.load(f)
+
+@app.route("/arrets")
+def get_arrets():
+    return jsonify(arrets)
 if __name__ == "__main__":
     app.run(debug=True)
