@@ -1,16 +1,42 @@
-import './LigneBus.css';
+import "./LigneBus.css";
 
-function LigneBus({ numero, depart, arrivee, arrets, estSelectionnee, onClick }) {
+function LigneBus({
+  numero,
+  depart,
+  arrivee,
+  arrets,
+  estSelectionnee,
+  onClick
+}) {
+
   return (
+
     <div
-      className={`ligne-bus ${estSelectionnee ? 'ligne-bus-active' : ''}`}
+      className={
+        estSelectionnee
+          ? "ligne-bus ligne-bus-active"
+          : "ligne-bus"
+      }
+
       onClick={onClick}
     >
-      <div className="ligne-numero">{numero}</div>
-      <div className="ligne-info">
-        <span className="ligne-trajet">{depart} &rarr; {arrivee}</span>
-        <span className="ligne-arrets">{arrets} arrets</span>
+
+      <div className="ligne-numero">
+        {numero}
       </div>
+
+      <div className="ligne-info">
+
+        <h2 className="ligne-titre">
+          {depart} → {arrivee}
+        </h2>
+
+        <p className="ligne-arrets">
+          {arrets} arrêts
+        </p>
+
+      </div>
+
     </div>
   );
 }

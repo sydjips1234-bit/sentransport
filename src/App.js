@@ -1,56 +1,221 @@
-import React, { useEffect, useState } from "react";
-import axios from "axios";
+import { useState, useEffect } from "react";
+import "./App.css";
+
+import Header from "./Header";
+import Recherche from "./Recherche";
+import LigneBus from "./LigneBus";
+import DetailLigne from "./DetailLigne";
+import Footer from "./Footer";
 
 function App() {
-  const [lignes, setLignes] = useState([]);
 
-  useEffect(() => {
-    axios
-      .get("http://127.0.0.1:5000/lignes")
+  const [lignes, setLignes] = useState([]);
+  const [chargement, setChargement] = useState(true);
+  const [erreur, setErreur] = useState(null);
+
+  const [recherche, setRecherche] = useState("");
+  const [ligneSelectionnee, setLigneSelectionnee]
+    = useState(null);
+
+  // Fonction de chargement
+  function chargerLignes() {
+
+    setChargement(true);
+
+    fetch("http://localhost:5000/lignes")
+
       .then((response) => {
-        setLignes(response.data);
+
+        if (!response.ok) {
+
+          throw new Error(
+            "Erreur serveur : " + response.status
+          );
+
+        }
+
+        return response.json();
+
       })
+
+      .then((data) => {
+
+        setLignes(data);
+        setChargement(false);
+
+      })
+
       .catch((error) => {
-        console.log(error);
+
+        setErreur(error.message);
+        setChargement(false);
+
       });
+  }
+
+  // Charger les données au démarrage
+  useEffect(() => {
+
+    chargerLignes();
+
   }, []);
 
+  // Filtrage recherche
+  const lignesFiltrees = lignes.filter((ligne) =>
+
+    ligne.depart.toLowerCase().includes(
+      recherche.toLowerCase()
+    )
+
+    ||
+
+    ligne.arrivee.toLowerCase().includes(
+      recherche.toLowerCase()
+    )
+
+    ||
+
+    ligne.numero.includes(recherche)
+
+  );
+
+  // Sélection d’une ligne
+  function handleClickLigne(ligne) {
+
+    if (
+      ligneSelectionnee &&
+      ligneSelectionnee.id === ligne.id
+    ) {
+
+      setLigneSelectionnee(null);
+
+    } else {
+
+      setLigneSelectionnee(ligne);
+
+    }
+  }
+
+  // Chargement
+  if (chargement) {
+
+    return (
+
+      <div className="App">
+
+        <Header />
+
+        <main className="contenu">
+
+          <p className="message-chargement">
+            Chargement des lignes...
+          </p>
+
+        </main>
+
+      </div>
+    );
+  }
+
+  // Erreur
+  if (erreur) {
+
+    return (
+
+      <div className="App">
+
+        <Header />
+
+        <main className="contenu">
+
+          <div className="message-erreur">
+
+            <p>
+              Impossible de charger les lignes.
+            </p>
+
+            <p className="erreur-detail">
+              {erreur}
+            </p>
+
+            <p>
+              Vérifiez que Flask est lancé.
+            </p>
+
+          </div>
+
+        </main>
+
+      </div>
+    );
+  }
+
   return (
-    <div style={{ padding: "20px" }}>
-      <h1>Liste des lignes DDD</h1>
 
-      {lignes.map((ligne) => (
-        <div
-          key={ligne.id}
-          style={{
-            border: "1px solid black",
-            marginBottom: "15px",
-            padding: "10px",
-          }}
+    <div className="App">
+
+      <Header />
+
+      <main className="contenu">
+
+        <Recherche
+          valeur={recherche}
+          onChange={setRecherche}
+        />
+
+        <button
+          className="btn-recharger"
+          onClick={chargerLignes}
         >
-          <h2>Ligne {ligne.numero}</h2>
+          Recharger les données
+        </button>
 
-          <p>
-            <strong>Départ :</strong> {ligne.depart}
-          </p>
+        <p className="resultat-recherche">
 
-          <p>
-            <strong>Arrivée :</strong> {ligne.arrivee}
-          </p>
+          {lignesFiltrees.length} ligne
 
-          <p>
-            <strong>Nombre d'arrêts :</strong> {ligne.arrets}
-          </p>
+          {lignesFiltrees.length > 1 ? "s" : ""}
 
-          <h3>Liste des arrêts :</h3>
+          {" "}trouvée
 
-          <ul>
-            {ligne.listeArrets.map((arret, index) => (
-              <li key={index}>{arret}</li>
-            ))}
-          </ul>
-        </div>
-      ))}
+          {lignesFiltrees.length > 1 ? "s" : ""}
+
+        </p>
+
+        {lignesFiltrees.map((ligne) => (
+
+          <LigneBus
+            key={ligne.id}
+
+            numero={ligne.numero}
+            depart={ligne.depart}
+            arrivee={ligne.arrivee}
+            arrets={ligne.arrets}
+
+            estSelectionnee={
+              ligneSelectionnee &&
+              ligneSelectionnee.id === ligne.id
+            }
+
+            onClick={() =>
+              handleClickLigne(ligne)
+            }
+          />
+
+        ))}
+
+        {ligneSelectionnee && (
+
+          <DetailLigne
+            ligne={ligneSelectionnee}
+          />
+
+        )}
+
+      </main>
+
+      <Footer />
+
     </div>
   );
 }

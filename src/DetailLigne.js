@@ -1,23 +1,45 @@
-import './DetailLigne.css';
+import "./DetailLigne.css";
 
 function DetailLigne({ ligne }) {
+
   return (
+
     <div className="detail-ligne">
-      <h3 className="detail-titre">
-        Ligne {ligne.numero} : {ligne.depart} &rarr; {ligne.arrivee}
+
+      <h2>
+        Ligne {ligne.numero}
+      </h2>
+
+      <p>
+        <strong>Départ :</strong>
+        {" "}
+        {ligne.depart}
+      </p>
+
+      <p>
+        <strong>Arrivée :</strong>
+        {" "}
+        {ligne.arrivee}
+      </p>
+
+      <h3>
+        Liste des arrêts
       </h3>
-      <p className="detail-info">{ligne.arrets} arrets sur ce trajet</p>
-      <div className="detail-arrets">
-        <h4>Arrets principaux :</h4>
-        <ul className="detail-liste">
-          {ligne.listeArrets.map((arret, index) => (
-            <li key={index} className="detail-arret">
-              <span className="arret-numero">{index + 1}</span>
-              <span className="arret-nom">{arret}</span>
+
+      <ul>
+
+        {ligne.listeArrets.map(
+          (arret, index) => (
+
+            <li key={index}>
+              {arret}
             </li>
-          ))}
-        </ul>
-      </div>
+
+          )
+        )}
+
+      </ul>
+
     </div>
   );
 }
